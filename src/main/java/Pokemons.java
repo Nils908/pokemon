@@ -71,6 +71,4 @@ public abstract class Pokemons {
     public boolean irDzivs() {
         return dziviba > 0;
     }
-
-    public abstract void specialaisUzbrukums(Pokemons pretinieks);
 }
