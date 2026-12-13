@@ -1,7 +1,13 @@
+import javax.swing.ImageIcon;
+
 public class ElektriskaisP extends Pokemons {
 
     public ElektriskaisP(String vards, String treneris, int limenis, int maksDziviba) {
         super(vards, treneris, limenis, maksDziviba);
+    }
+
+    public ImageIcon getAttels() {
+        return new ImageIcon(getClass().getResource("/images/pikachu.png"));
     }
 
     public void elektriskaisUzbrukums(Pokemons pretinieks) {

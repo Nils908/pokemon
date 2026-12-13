@@ -11,7 +11,7 @@ Java programma par Pokémon, kas izmanto objektorientēto programmēšanu un `JO
 - [x] Izveidot abstrakto `Pokemons` klasi ar vismaz 4 atribūtiem un 4 metodēm.
 - [x] Izveidot `ElektriskaisP` klasi ar īpašo elektrisko uzbrukumu.
 - [x] Izveidot `UdensP` klasi ar īpašo ūdens uzbrukumu.
-- [ ] Pievienot Pokémon attēlus.
+- [x] Pievienot Pokémon attēlus.
 - [ ] Izveidot Pokémon un saglabāt tos programmas sarakstā.
 - [ ] Pievienot iespēju apskatīt izveidoto Pokémon sarakstu.
 - [ ] Pievienot cīņas darbības: uzbrukt, izvairīties, dziedēt un attīstīt.
