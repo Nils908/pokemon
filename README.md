@@ -8,7 +8,7 @@ Java programma par Pokémon, kas izmanto objektorientēto programmēšanu un `JO
 - [x] Izveidot Maven projekta pamatu un galvenās Java klases.
 - [x] Izveidot `JOptionPane` galveno izvēlni ar nolaižamo sarakstu.
 - [x] Pievienot palīgmetodi veselu skaitļu ievadei ar diapazona pārbaudi.
-- [ ] Izveidot abstrakto `Pokemons` klasi ar vismaz 4 atribūtiem un 4 metodēm.
+- [x] Izveidot abstrakto `Pokemons` klasi ar vismaz 4 atribūtiem un 4 metodēm.
 - [ ] Izveidot `ElektriskaisP` klasi ar īpašo elektrisko uzbrukumu.
 - [ ] Izveidot `UdensP` klasi ar īpašo ūdens uzbrukumu.
 - [ ] Pievienot Pokémon attēlus.

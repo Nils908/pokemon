@@ -1,4 +1,4 @@
-public class Pokemons {
+public abstract class Pokemons {
 
     private String vards;
     private String treneris;
@@ -33,4 +33,44 @@ public class Pokemons {
     public int getMaksDziviba() {
         return maksDziviba;
     }
+
+    public void uzbrukt(Pokemons pretinieks) {
+        if (pretinieks == null || !irDzivs() || !pretinieks.irDzivs()) {
+            return;
+        }
+
+        if (!pretinieks.izvairities()) {
+            pretinieks.sanemtBojajumus(Math.max(1, limenis * 5));
+        }
+    }
+
+    public void sanemtBojajumus(int bojajums) {
+        if (bojajums > 0) {
+            dziviba = Math.max(0, dziviba - bojajums);
+        }
+    }
+
+    public void dziedet(int daudzums) {
+        if (dziviba > 0 && daudzums > 0) {
+            dziviba = Math.min(maksDziviba, dziviba + daudzums);
+        }
+    }
+
+    public boolean izvairities() {
+        return dziviba > 0 && Math.random() < 0.25;
+    }
+
+    public void attistit() {
+        if (dziviba > 0) {
+            limenis++;
+            maksDziviba += 10;
+            dziviba = maksDziviba;
+        }
+    }
+
+    public boolean irDzivs() {
+        return dziviba > 0;
+    }
+
+    public abstract void specialaisUzbrukums(Pokemons pretinieks);
 }
