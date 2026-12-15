@@ -7,6 +7,7 @@ public class Pokedatnis {
 
     public static void main(String[] args) {
         ArrayList<Pokemons> pokemoni = ieladetPokemonus();
+        ArrayList<Pokemons> pokemoni = ieladetPokemonus();
 
         String[] izveles = {
                 "Noķert Pokémon",
@@ -29,6 +30,7 @@ public class Pokedatnis {
             );
 
             if (izvele == null || izvele.equals("Iziet")) {
+                saglabatPokemonus(pokemoni);
                 darbojas = false;
             } else if (izvele.equals("Noķert Pokémon")) {
                 izveidotPokemonu(pokemoni);
