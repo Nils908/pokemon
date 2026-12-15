@@ -7,7 +7,6 @@ public class Pokedatnis {
 
     public static void main(String[] args) {
         ArrayList<Pokemons> pokemoni = ieladetPokemonus();
-        ArrayList<Pokemons> pokemoni = ieladetPokemonus();
 
         String[] izveles = {
                 "Noķert Pokémon",
@@ -339,7 +338,6 @@ private static String ievaditTekstu(String jautajums) {
                 vairogsAktivs[speletajaIndekss] = true;
                 JOptionPane.showMessageDialog(null, uzbrucejs.getVards()
                         + " sagatavoja vairogu nākamajam uzbrukumam.");
-                pirmaisGajiens = !pirmaisGajiens;
                 continue;
             }
             if (darbiba == 2) {
@@ -356,7 +354,6 @@ private static String ievaditTekstu(String jautajums) {
                 dziedinasanas[speletajaIndekss]--;
                 JOptionPane.showMessageDialog(null, uzbrucejs.getVards() + " atguva "
                         + (uzbrucejs.getDziviba() - vecaDziviba) + " dzīvības.");
-                pirmaisGajiens = !pirmaisGajiens;
                 continue;
             }
 
