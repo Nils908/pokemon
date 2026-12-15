@@ -16,7 +16,7 @@ public class ElektriskaisP extends Pokemons {
         }
 
         if (!pretinieks.izvairities()) {
-            int bojajums = getLimenis() * 8;
+            int bojajums = Math.max(1, (int) Math.round(getUzbrukums()));
             if (pretinieks instanceof UdensP) {
                 bojajums *= 2;
             }

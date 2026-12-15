@@ -1,10 +1,5 @@
 import javax.swing.JOptionPane;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.util.ArrayList;
 
 public class Pokedatnis {
@@ -14,7 +9,7 @@ public class Pokedatnis {
         ArrayList<Pokemons> pokemoni = ieladetPokemonus();
 
         String[] izveles = {
-                "Izveidot Pokémon",
+                "Noķert Pokémon",
                 "Apskatīt Pokémon",
                 "Sākt cīņu",
                 "Sākt turnīru",
@@ -35,12 +30,12 @@ public class Pokedatnis {
 
             if (izvele == null || izvele.equals("Iziet")) {
                 darbojas = false;
-            } else if (izvele.equals("Izveidot Pokémon")) {
+            } else if (izvele.equals("Noķert Pokémon")) {
                 izveidotPokemonu(pokemoni);
             } else if (izvele.equals("Apskatīt Pokémon")) {
                 apskatitPokemonus(pokemoni);
             } else if (izvele.equals("Sākt cīņu")) {
-                JOptionPane.showMessageDialog(null, "Pokémon cīņas tiks pievienotas nākamajā solī.");
+                saktCinu(pokemoni);
             } else if (izvele.equals("Sākt turnīru")) {
                 JOptionPane.showMessageDialog(null, "Pokémon turnīrs tiks pievienots nākamajā solī.");
             }
@@ -52,57 +47,45 @@ public class Pokedatnis {
 
     private static void izveidotPokemonu(ArrayList<Pokemons> pokemoni) {
         String vards = ievaditTekstu("Ievadi Pokémon vārdu:");
-        if (vards == null) {
-            return;
-        }
-
-        String treneris = ievaditTekstu("Ievadi trenera vārdu:");
-        if (treneris == null) {
-            return;
-        }
-
-        String[] veidi = {"Elektriskais", "Ūdens"};
-        String veids = (String) JOptionPane.showInputDialog(
-                null,
-                "Izvēlies Pokémon tipu:",
-                "Pokémon tips",
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                veidi,
-                veidi[0]
-        );
-        if (veids == null) {
-            return;
-        }
+        if (vards == null) return;
 
         int limenis = ievaditSkaitli("Ievadi Pokémon līmeni", 1, 100);
-        if (limenis == -1) {
-            return;
-        }
+        if (limenis == -1) return;
 
-        int maksDziviba = ievaditSkaitli("Ievadi Pokémon maksimālo dzīvību", 1, 500);
-        if (maksDziviba == -1) {
-            return;
-        }
+        String treneris = "Spēlētājs";
+        String[] veidi = {"Elektriskais", "Ūdens", "Klinšu", "Metāla"};
+        String veids = veidi[(int) (Math.random() * veidi.length)];
+        int maksDziviba = limenis * ((int) (Math.random() * 2) + 5);
+        double uzbrukumaKoeficients = Math.round((0.5 + Math.random() * 0.2) * 100) / 100.0;
 
         Pokemons pokemons;
         if (veids.equals("Elektriskais")) {
             pokemons = new ElektriskaisP(vards, treneris, limenis, maksDziviba);
-        } else {
+        } else if (veids.equals("Ūdens")) {
             pokemons = new UdensP(vards, treneris, limenis, maksDziviba);
+        } else if (veids.equals("Klinšu")) {
+            pokemons = new KlinshuP(vards, treneris, limenis, maksDziviba);
+        } else {
+            pokemons = new MetalaP(vards, treneris, limenis, maksDziviba);
         }
+        pokemons.setUzbrukumaKoeficients(uzbrukumaKoeficients);
 
         pokemoni.add(pokemons);
         saglabatPokemonus(pokemoni);
-        JOptionPane.showMessageDialog(null, vards + " tika pievienots Pokémon sarakstam!");
+        JOptionPane.showMessageDialog(null,
+                "Pokémon tika izveidots!\nTips: " + veids
+                        + "\nLīmenis: " + limenis
+                        + "\nTreneris: " + treneris
+                        + "\nDzīvība: " + maksDziviba + " / " + maksDziviba
+                        + "\nUzbrukums: " + pokemons.getUzbrukums()
+                        + " (līmenis " + limenis + " × " + pokemons.getUzbrukumaKoeficients() + ")");
     }
-
-    private static void saglabatPokemonus(ArrayList<Pokemons> pokemoni) {
+private static void saglabatPokemonus(ArrayList<Pokemons> pokemoni) {
         try (BufferedWriter fails = new BufferedWriter(new FileWriter(POKEMONU_FAILS))) {
             for (Pokemons pokemons : pokemoni) {
-                String veids = pokemons instanceof ElektriskaisP ? "E" : "U";
+                String veids = getPokemonuVeidaKods(pokemons);
                 fails.write(veids + ";" + pokemons.getVards() + ";" + pokemons.getTreneris() + ";"
-                        + pokemons.getLimenis() + ";" + pokemons.getDziviba() + ";" + pokemons.getMaksDziviba());
+                        + pokemons.getLimenis() + ";" + pokemons.getDziviba() + ";" + pokemons.getMaksDziviba() + ";" + pokemons.getUzbrukumaKoeficients());
                 fails.newLine();
             }
         } catch (IOException e) {
@@ -120,7 +103,7 @@ public class Pokedatnis {
             String rinda;
             while ((rinda = fails.readLine()) != null) {
                 String[] dati = rinda.split(";", -1);
-                if (dati.length != 6) {
+                if (dati.length != 6 && dati.length != 7) {
                     continue;
                 }
 
@@ -137,10 +120,21 @@ public class Pokedatnis {
                         pokemons = new ElektriskaisP(dati[1], dati[2], limenis, maksDziviba);
                     } else if (dati[0].equals("U")) {
                         pokemons = new UdensP(dati[1], dati[2], limenis, maksDziviba);
+                    } else if (dati[0].equals("R")) {
+                        pokemons = new KlinshuP(dati[1], dati[2], limenis, maksDziviba);
+                    } else if (dati[0].equals("M")) {
+                        pokemons = new MetalaP(dati[1], dati[2], limenis, maksDziviba);
                     } else {
                         continue;
                     }
 
+                    if (dati.length == 7) {
+                        double uzbrukumaKoeficients = Double.parseDouble(dati[6]);
+                        if (uzbrukumaKoeficients < 0.5 || uzbrukumaKoeficients > 0.7) {
+                            continue;
+                        }
+                        pokemons.setUzbrukumaKoeficients(uzbrukumaKoeficients);
+                    }
                     pokemons.sanemtBojajumus(maksDziviba - dziviba);
                     pokemoni.add(pokemons);
                 } catch (NumberFormatException e) {
@@ -162,9 +156,8 @@ public class Pokedatnis {
         String[] izveles = new String[pokemoni.size()];
         for (int i = 0; i < pokemoni.size(); i++) {
             Pokemons pokemons = pokemoni.get(i);
-            String veids = pokemons instanceof ElektriskaisP ? "Elektriskais" : "Ūdens";
-            izveles[i] = (i + 1) + ". " + pokemons.getVards() + " (" + veids + ", "
-                    + pokemons.getLimenis() + ". līmenis)";
+            izveles[i] = (i + 1) + ". " + pokemons.getVards() + " ("
+                    + getPokemonuVeids(pokemons) + ", " + pokemons.getLimenis() + ". līmenis)";
         }
 
         String izvele = (String) JOptionPane.showInputDialog(
@@ -176,9 +169,7 @@ public class Pokedatnis {
                 izveles,
                 izveles[0]
         );
-        if (izvele == null) {
-            return;
-        }
+        if (izvele == null) return;
 
         int indekss = -1;
         for (int i = 0; i < izveles.length; i++) {
@@ -187,35 +178,70 @@ public class Pokedatnis {
                 break;
             }
         }
-        if (indekss == -1) {
-            return;
-        }
+        if (indekss == -1) return;
 
         Pokemons pokemons = pokemoni.get(indekss);
-        String veids = pokemons instanceof ElektriskaisP ? "Elektriskais" : "Ūdens";
-        String informacija = "Vārds: " + pokemons.getVards()
-                + "\nTips: " + veids
-                + "\nTreneris: " + pokemons.getTreneris()
-                + "\nLīmenis: " + pokemons.getLimenis()
-                + "\nDzīvība: " + pokemons.getDziviba() + " / " + pokemons.getMaksDziviba();
+        boolean apskatit = true;
+        String[] darbibas = {"Dziedēt", "Aizvērt"};
+        while (apskatit) {
+            String informacija = "Vārds: " + pokemons.getVards()
+                    + "\nTips: " + getPokemonuVeids(pokemons)
+                    + "\nTreneris: " + pokemons.getTreneris()
+                    + "\nLīmenis: " + pokemons.getLimenis()
+                    + "\nDzīvība: " + pokemons.getDziviba() + " / " + pokemons.getMaksDziviba()
+                    + "\nUzbrukums: " + pokemons.getUzbrukums()
+                    + "\nStatuss: " + (pokemons.irDzivs() ? "Aktīvs" : "Noģībis");
 
-        JOptionPane.showMessageDialog(
-                null,
-                informacija,
-                "Pokémon informācija",
-                JOptionPane.INFORMATION_MESSAGE,
-                getPokemonuAttels(pokemons)
-        );
+            int darbiba = JOptionPane.showOptionDialog(
+                    null,
+                    informacija,
+                    "Pokémon informācija",
+                    JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.INFORMATION_MESSAGE,
+                    getPokemonuAttels(pokemons),
+                    darbibas,
+                    darbibas[0]
+            );
+
+            if (darbiba != 0) {
+                apskatit = false;
+            } else if (pokemons.getDziviba() == pokemons.getMaksDziviba()) {
+                JOptionPane.showMessageDialog(null, pokemons.getVards() + " jau ir pilna dzīvība.");
+            } else {
+                int vecaDziviba = pokemons.getDziviba();
+                pokemons.dziedet(pokemons.getMaksDziviba());
+                saglabatPokemonus(pokemoni);
+                JOptionPane.showMessageDialog(null, pokemons.getVards() + " atguva "
+                        + (pokemons.getDziviba() - vecaDziviba) + " dzīvības.");
+            }
+        }
     }
 
     private static javax.swing.ImageIcon getPokemonuAttels(Pokemons pokemons) {
         if (pokemons instanceof ElektriskaisP) {
             return ((ElektriskaisP) pokemons).getAttels();
+        } else if (pokemons instanceof UdensP) {
+            return ((UdensP) pokemons).getAttels();
+        } else if (pokemons instanceof KlinshuP) {
+            return ((KlinshuP) pokemons).getAttels();
         }
-        return ((UdensP) pokemons).getAttels();
+        return ((MetalaP) pokemons).getAttels();
     }
 
-    private static String ievaditTekstu(String jautajums) {
+    private static String getPokemonuVeids(Pokemons pokemons) {
+        if (pokemons instanceof ElektriskaisP) return "Elektriskais";
+        if (pokemons instanceof UdensP) return "Ūdens";
+        if (pokemons instanceof KlinshuP) return "Klinšu";
+        return "Metāla";
+    }
+
+    private static String getPokemonuVeidaKods(Pokemons pokemons) {
+        if (pokemons instanceof ElektriskaisP) return "E";
+        if (pokemons instanceof UdensP) return "U";
+        if (pokemons instanceof KlinshuP) return "R";
+        return "M";
+    }
+private static String ievaditTekstu(String jautajums) {
         while (true) {
             String ievade = JOptionPane.showInputDialog(jautajums);
             if (ievade == null) {
@@ -248,5 +274,158 @@ public class Pokedatnis {
 
             JOptionPane.showMessageDialog(null, "Ievadi veselu skaitli no " + min + " līdz " + max + "!");
         }
+    }
+
+    private static void saktCinu(ArrayList<Pokemons> pokemoni) {
+        int dziviPokemoni = 0;
+        for (Pokemons pokemons : pokemoni) {
+            if (pokemons.irDzivs()) dziviPokemoni++;
+        }
+        if (dziviPokemoni < 2) {
+            JOptionPane.showMessageDialog(null, "Cīņai nepieciešami vismaz divi dzīvi Pokémon.");
+            return;
+        }
+
+        Pokemons pirmais = izveletiesPokemonu(pokemoni, null, "Izvēlies savu Pokémon:");
+        if (pirmais == null) return;
+        Pokemons otrais = izveletiesPokemonu(pokemoni, pirmais, "Izvēlies pretinieka Pokémon:");
+        if (otrais == null) return;
+
+        int[] dziedinasanas = {3, 3};
+        int[] vairogi = {3, 3};
+        boolean[] vairogsAktivs = {false, false};
+        boolean pirmaisGajiens = true;
+        String[] darbibas = {"Uzbrukt", "Izmantot vairogu", "Dziedēt", "Padoties"};
+
+        while (pirmais.irDzivs() && otrais.irDzivs()) {
+            int speletajaIndekss = pirmaisGajiens ? 0 : 1;
+            int aizsargaIndekss = pirmaisGajiens ? 1 : 0;
+            Pokemons uzbrucejs = pirmaisGajiens ? pirmais : otrais;
+            Pokemons aizsargs = pirmaisGajiens ? otrais : pirmais;
+
+            javax.swing.JPanel saturs = new javax.swing.JPanel(new java.awt.GridLayout(3, 1, 5, 5));
+            saturs.add(new javax.swing.JLabel("Gājiens: " + uzbrucejs.getVards()));
+            saturs.add(new javax.swing.JLabel(
+                    "Tavs Pokémon — " + pirmais.getVards() + " | Dzīvība: "
+                            + pirmais.getDziviba() + "/" + pirmais.getMaksDziviba()
+                            + " | Dziedināšanas: " + dziedinasanas[0] + " | Vairogi: " + vairogi[0],
+                    getPokemonuAttels(pirmais), javax.swing.JLabel.LEFT));
+            saturs.add(new javax.swing.JLabel(
+                    "Pretinieks — " + otrais.getVards() + " | Dzīvība: "
+                            + otrais.getDziviba() + "/" + otrais.getMaksDziviba()
+                            + " | Dziedināšanas: " + dziedinasanas[1] + " | Vairogi: " + vairogi[1],
+                    getPokemonuAttels(otrais), javax.swing.JLabel.LEFT));
+
+            int darbiba = JOptionPane.showOptionDialog(null, saturs, "Pokémon cīņa",
+                    JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+                    null, darbibas, darbibas[0]);
+            if (darbiba < 0) return;
+            if (darbiba == 3) {
+                uzbrucejs.sanemtBojajumus(uzbrucejs.getDziviba());
+                break;
+            }
+            if (darbiba == 1) {
+                if (vairogi[speletajaIndekss] == 0) {
+                    JOptionPane.showMessageDialog(null, "Vairogi ir beigušies.");
+                    continue;
+                }
+                if (vairogsAktivs[speletajaIndekss]) {
+                    JOptionPane.showMessageDialog(null, "Vairogs jau ir sagatavots.");
+                    continue;
+                }
+                vairogi[speletajaIndekss]--;
+                vairogsAktivs[speletajaIndekss] = true;
+                JOptionPane.showMessageDialog(null, uzbrucejs.getVards()
+                        + " sagatavoja vairogu nākamajam uzbrukumam.");
+                pirmaisGajiens = !pirmaisGajiens;
+                continue;
+            }
+            if (darbiba == 2) {
+                if (dziedinasanas[speletajaIndekss] == 0) {
+                    JOptionPane.showMessageDialog(null, "Dziedināšanas ir beigušās.");
+                    continue;
+                }
+                if (uzbrucejs.getDziviba() == uzbrucejs.getMaksDziviba()) {
+                    JOptionPane.showMessageDialog(null, "Pokémon jau ir pilna dzīvība.");
+                    continue;
+                }
+                int vecaDziviba = uzbrucejs.getDziviba();
+                uzbrucejs.dziedet(Math.max(1, uzbrucejs.getMaksDziviba() / 4));
+                dziedinasanas[speletajaIndekss]--;
+                JOptionPane.showMessageDialog(null, uzbrucejs.getVards() + " atguva "
+                        + (uzbrucejs.getDziviba() - vecaDziviba) + " dzīvības.");
+                pirmaisGajiens = !pirmaisGajiens;
+                continue;
+            }
+
+            String ipasaisUzbrukums = "Metāla trieciens";
+            if (uzbrucejs instanceof ElektriskaisP) ipasaisUzbrukums = "Elektriskais uzbrukums";
+            else if (uzbrucejs instanceof UdensP) ipasaisUzbrukums = "Ūdens uzbrukums";
+            else if (uzbrucejs instanceof KlinshuP) ipasaisUzbrukums = "Klinšu uzbrukums";
+            String[] uzbrukumi = {"Parasts uzbrukums", ipasaisUzbrukums};
+            String uzbrukums = (String) JOptionPane.showInputDialog(null, "Izvēlies uzbrukumu:",
+                    "Uzbrukums", JOptionPane.QUESTION_MESSAGE, null, uzbrukumi, uzbrukumi[0]);
+            if (uzbrukums == null) continue;
+
+            int vecaDziviba = aizsargs.getDziviba();
+            if (vairogsAktivs[aizsargaIndekss]) {
+                vairogsAktivs[aizsargaIndekss] = false;
+                JOptionPane.showMessageDialog(null, aizsargs.getVards()
+                        + " vairogs nobloķēja uzbrukumu!");
+            } else if (uzbrukums.equals("Parasts uzbrukums")) {
+                uzbrucejs.uzbrukt(aizsargs);
+            } else if (uzbrucejs instanceof ElektriskaisP) {
+                ((ElektriskaisP) uzbrucejs).elektriskaisUzbrukums(aizsargs);
+            } else if (uzbrucejs instanceof UdensP) {
+                ((UdensP) uzbrucejs).udensUzbrukums(aizsargs);
+            } else if (uzbrucejs instanceof KlinshuP) {
+                ((KlinshuP) uzbrucejs).klinsuUzbrukums(aizsargs);
+            } else {
+                ((MetalaP) uzbrucejs).metalaTrieciens(aizsargs);
+            }
+
+            int zaudejums = vecaDziviba - aizsargs.getDziviba();
+            String pazinojums = uzbrucejs.getVards() + " izmantoja " + uzbrukums + ".\n";
+            if (zaudejums == 0 && aizsargs.irDzivs()) {
+                pazinojums += aizsargs.getVards() + " izvairījās no uzbrukuma!";
+            } else {
+                pazinojums += aizsargs.getVards() + " zaudēja " + zaudejums
+                        + " dzīvības.\nAtlikušās dzīvības: " + aizsargs.getDziviba();
+            }
+            JOptionPane.showMessageDialog(null, pazinojums);
+            pirmaisGajiens = !pirmaisGajiens;
+        }
+
+        Pokemons uzvaretajs = pirmais.irDzivs() ? pirmais : otrais;
+        Pokemons zaudetajs = pirmais.irDzivs() ? otrais : pirmais;
+        if (uzvaretajs.irDzivs()) {
+            int limeni = (int) (Math.random() * 3) + 1;
+            uzvaretajs.attistit(limeni);
+            JOptionPane.showMessageDialog(null, uzvaretajs.getVards() + " uzvarēja cīņā un ieguva "
+                    + limeni + " līmeni!\nJaunais līmenis: " + uzvaretajs.getLimenis()
+                    + "\nDzīvība: " + uzvaretajs.getDziviba() + "/" + uzvaretajs.getMaksDziviba()
+                    + "\n" + zaudetajs.getVards() + " noģība.");
+        }
+        saglabatPokemonus(pokemoni);
+    }
+
+    private static Pokemons izveletiesPokemonu(ArrayList<Pokemons> pokemoni, Pokemons iznemot, String jautajums) {
+        ArrayList<Pokemons> pieejamie = new ArrayList<>();
+        for (Pokemons pokemons : pokemoni) {
+            if (pokemons != iznemot && pokemons.irDzivs()) pieejamie.add(pokemons);
+        }
+        String[] izveles = new String[pieejamie.size()];
+        for (int i = 0; i < pieejamie.size(); i++) {
+            Pokemons pokemons = pieejamie.get(i);
+            String veids = getPokemonuVeids(pokemons);
+            izveles[i] = (i + 1) + ". " + pokemons.getVards() + " (" + veids + ")";
+        }
+        String izvele = (String) JOptionPane.showInputDialog(null, jautajums, "Pokémon cīņa",
+                JOptionPane.QUESTION_MESSAGE, null, izveles, izveles[0]);
+        if (izvele == null) return null;
+        for (int i = 0; i < izveles.length; i++) {
+            if (izveles[i].equals(izvele)) return pieejamie.get(i);
+        }
+        return null;
     }
 }

@@ -5,6 +5,7 @@ public abstract class Pokemons {
     private int limenis;
     private int dziviba;
     private int maksDziviba;
+    private double uzbrukumaKoeficients;
 
     public Pokemons(String vards, String treneris, int limenis, int maksDziviba) {
         this.vards = vards;
@@ -12,6 +13,7 @@ public abstract class Pokemons {
         this.limenis = limenis;
         this.maksDziviba = maksDziviba;
         this.dziviba = maksDziviba;
+        this.uzbrukumaKoeficients = Math.round((0.5 + Math.random() * 0.2) * 100) / 100.0;
     }
 
     public String getVards() {
@@ -33,6 +35,19 @@ public abstract class Pokemons {
     public int getMaksDziviba() {
         return maksDziviba;
     }
+    public double getUzbrukums() {
+        return Math.round(limenis * uzbrukumaKoeficients * 10) / 10.0;
+    }
+
+    public double getUzbrukumaKoeficients() {
+        return uzbrukumaKoeficients;
+    }
+
+    public void setUzbrukumaKoeficients(double uzbrukumaKoeficients) {
+        if (uzbrukumaKoeficients >= 0.5 && uzbrukumaKoeficients <= 0.7) {
+            this.uzbrukumaKoeficients = uzbrukumaKoeficients;
+        }
+    }
 
     public void uzbrukt(Pokemons pretinieks) {
         if (pretinieks == null || !irDzivs() || !pretinieks.irDzivs()) {
@@ -40,7 +55,7 @@ public abstract class Pokemons {
         }
 
         if (!pretinieks.izvairities()) {
-            pretinieks.sanemtBojajumus(Math.max(1, limenis * 5));
+            pretinieks.sanemtBojajumus(Math.max(1, (int) Math.round(getUzbrukums())));
         }
     }
 
@@ -51,7 +66,7 @@ public abstract class Pokemons {
     }
 
     public void dziedet(int daudzums) {
-        if (dziviba > 0 && daudzums > 0) {
+        if (daudzums > 0) {
             dziviba = Math.min(maksDziviba, dziviba + daudzums);
         }
     }
@@ -60,11 +75,12 @@ public abstract class Pokemons {
         return dziviba > 0 && Math.random() < 0.25;
     }
 
-    public void attistit() {
+    public void attistit(int limenuSkaits) {
         if (dziviba > 0) {
-            limenis++;
-            maksDziviba += 10;
-            dziviba = maksDziviba;
+            for (int i = 0; i < limenuSkaits; i++) {
+                limenis++;
+                maksDziviba = (int) Math.ceil(maksDziviba * 1.01);
+            }
         }
     }
 

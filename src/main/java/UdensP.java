@@ -16,7 +16,11 @@ public class UdensP extends Pokemons {
         }
 
         if (!pretinieks.izvairities()) {
-            pretinieks.sanemtBojajumus(Math.max(1, getLimenis() * 8));
+            int bojajums = Math.max(1, (int) Math.round(getUzbrukums()));
+            if (pretinieks instanceof KlinshuP) {
+                bojajums *= 2;
+            }
+            pretinieks.sanemtBojajumus(bojajums);
         }
     }
 }
