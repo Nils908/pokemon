@@ -20,6 +20,5 @@ Java programma par Pokémon, kas izmanto objektorientēto programmēšanu un `JO
 - [x] Pievienot Pokémon cīņas ekrānu ar uzbrukumu, vairogu, dziedināšanu un padošanos.
 - [x] Pēc uzvaras piešķirt 1–3 līmeņus un saglabāt uzvarētāja atlikušo dzīvību.
 - [x] Pievienot iespēju Pokémon cīņā izvairīties un dziedēt.
-- [ ] Pievienot Pokémon attīstīšanos.
-- [ ] Pievienot Pokémon turnīru un uzvarētāja noteikšanu.
+- [x] Pievienot Pokémon turnīru ar cīņām līdz pēdējam uzvarētājam.
 
